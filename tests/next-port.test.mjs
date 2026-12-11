@@ -5,7 +5,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { after, beforeEach, test } from 'node:test';
 
-import { evaluate, newDraft, studyPlan, trend, validateMock } from '../lib/analytics.js';
+import { applyTargetPreset, evaluate, newDraft, resolveSimulationTargets, selectedTargetPreset, studyPlan, trend, validateMock } from '../lib/analytics.js';
 import { exportMockCsv, parseMockCsv } from '../lib/csv.js';
 import { deleteMock, importMocks, listMocks, saveMock } from '../lib/database.js';
 import { GET as listRoute, POST as createRoute } from '../app/api/mocks/route.js';
@@ -144,4 +144,26 @@ test('the hosted build cannot create or read a server-side SQLite history', asyn
     if (previous === undefined) delete process.env.JEE_BROWSER_STORAGE;
     else process.env.JEE_BROWSER_STORAGE = previous;
   }
+});
+
+test('Custom can be selected before changing any of the preset targets', () => {
+  const draft = newDraft('2026-12-01');
+  draft.subjects.physics.correct = '10';
+  assert.equal(selectedTargetPreset(draft), '1');
+  const custom = applyTargetPreset(draft, 'custom');
+  assert.equal(selectedTargetPreset(custom), 'custom');
+  assert.deepEqual(custom.subjects, draft.subjects);
+  custom.subjects.physics.target = '66';
+  const { record } = validateMock(custom);
+  assert.equal(evaluate(record).target, 191);
+  assert.equal(evaluate(record).score, 40);
+  assert.equal(applyTargetPreset(custom, '0').subjects.physics.target, '60');
+});
+
+test('what-if targets use valid values and keep saved targets during blank or invalid input', () => {
+  const result = resolveSimulationTargets({ physics: '', chemistry: '0', math: '101' });
+  assert.deepEqual(result, { targets: { chemistry: 0 }, invalid: { math: true } });
+  assert.equal(evaluate(mock(), result.targets).target, 125);
+  const edited = resolveSimulationTargets({ physics: '62' });
+  assert.equal(evaluate(mock(), edited.targets).target, 187);
 });

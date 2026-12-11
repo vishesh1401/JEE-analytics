@@ -1,4 +1,4 @@
-import { chronological, evaluate, studyPlan, SUBJECTS } from '../lib/analytics.js';
+import { chronological, evaluate, resolveSimulationTargets, studyPlan, SUBJECTS } from '../lib/analytics.js';
 import Icon from './icon.js';
 
 const percent = (number) => `${number.toFixed(1)}%`;
@@ -97,8 +97,9 @@ function Breakdown({ result, notes }) {
 }
 
 export default function Overview({ mock, history, whatIf, setWhatIf }) {
-  const simulated = Object.keys(whatIf).length > 0;
-  const result = evaluate(mock, whatIf);
+  const { targets, invalid } = resolveSimulationTargets(whatIf);
+  const simulated = Object.keys(targets).length > 0;
+  const result = evaluate(mock, targets);
   const plan = studyPlan(result);
   const ordered = chronological(history);
   const currentIndex = ordered.findIndex(({ id }) => id === mock.id);
@@ -118,21 +119,15 @@ export default function Overview({ mock, history, whatIf, setWhatIf }) {
             <div className="simulation">
               {SUBJECTS.map(({ key, label }) => (
                 <label key={key}>{label} target
-                  <input aria-label={`${label} what-if target`} type="number" min="0" max="100" step="1"
+                  <input aria-label={`${label} what-if target`} type="number" min="0" max="100" step="1" inputMode="numeric"
+                    aria-invalid={invalid[key] || undefined}
+                    aria-describedby={invalid[key] ? `simulation-error-${key}` : undefined}
                     value={whatIf[key] ?? mock.subjects[key].target}
-                    onChange={(event) => {
-                      const value = event.target.valueAsNumber;
-                      if (event.target.value === '') {
-                        const next = { ...whatIf };
-                        delete next[key];
-                        setWhatIf(next);
-                      } else if (Number.isInteger(value) && value >= 0 && value <= 100) {
-                        setWhatIf({ ...whatIf, [key]: value });
-                      }
-                    }} />
+                    onChange={(event) => setWhatIf({ ...whatIf, [key]: event.target.value })} />
+                  {invalid[key] && <span className="field-error" id={`simulation-error-${key}`}>Enter a whole number from 0 to 100.</span>}
                 </label>
               ))}
-              <button onClick={() => setWhatIf({})} disabled={!simulated}>Reset simulation</button>
+              <button onClick={() => setWhatIf({})} disabled={Object.keys(whatIf).length === 0}>Reset simulation</button>
             </div>
             <p>What-if changes apply to this overview. Edit the mock in History to update its saved targets.</p>
           </details>
