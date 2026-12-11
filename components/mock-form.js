@@ -1,6 +1,6 @@
 import { applyTargetPreset, PRESETS, selectedTargetPreset, SUBJECTS } from '../lib/analytics.js';
 
-export default function MockForm({ draft, onChange, editing, busy, analysis, attempted, errors, onSave, onPreview, onReset }) {
+export default function MockForm({ draft, onChange, editing, busy, analysis, attempted, errors, onSave, onPreview, onReset, onSaveTargetDefaults, canSaveTargetDefaults }) {
   const change = (field, value) => onChange({ ...draft, [field]: value });
   const changeSubject = (key, field, value) => onChange({
     ...draft,
@@ -15,14 +15,19 @@ export default function MockForm({ draft, onChange, editing, busy, analysis, att
         <div className="form-meta surface">
           <label>Mock title<input type="text" placeholder="e.g. Full Syllabus Mock 07" value={draft.name} onChange={(event) => change('name', event.target.value)} /></label>
           <label>Test date<input type="date" value={draft.date} onChange={(event) => change('date', event.target.value)} required /></label>
-          <label>Target preset
-            <select value={activePreset} onChange={(event) => onChange(applyTargetPreset(draft, event.target.value))}
-              aria-describedby={activePreset === 'custom' ? 'custom-target-hint' : undefined}>
-              <option value="custom">Custom</option>
-              {PRESETS.map(({ label }, index) => <option key={label} value={index}>{label}</option>)}
-            </select>
-            {activePreset === 'custom' && <span className="muted" id="custom-target-hint">Set a target from 0 to 100 for each subject below.</span>}
-          </label>
+          <div className="target-preference">
+            <label>Target preset
+              <select value={activePreset} onChange={(event) => onChange(applyTargetPreset(draft, event.target.value))}
+                aria-describedby={activePreset === 'custom' ? 'custom-target-hint' : undefined}>
+                <option value="custom">Custom</option>
+                {PRESETS.map(({ label }, index) => <option key={label} value={index}>{label}</option>)}
+              </select>
+            </label>
+            {activePreset === 'custom' && <>
+              <p className="muted" id="custom-target-hint">Set a target from 0 to 100 for each subject below.</p>
+              <button type="button" onClick={onSaveTargetDefaults} disabled={!canSaveTargetDefaults}>Save as default</button>
+            </>}
+          </div>
         </div>
         <div className="logger-body">
           <section className="subject-entry surface" aria-labelledby="answer-counts">

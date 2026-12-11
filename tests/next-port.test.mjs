@@ -5,7 +5,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { after, beforeEach, test } from 'node:test';
 
-import { applyTargetPreset, evaluate, newDraft, resolveSimulationTargets, selectedTargetPreset, studyPlan, trend, validateMock } from '../lib/analytics.js';
+import { applyTargetPreset, evaluate, newDraft, parseTargetDefaults, resolveSimulationTargets, selectedTargetPreset, studyPlan, trend, validateMock } from '../lib/analytics.js';
 import { exportMockCsv, parseMockCsv } from '../lib/csv.js';
 import { deleteMock, importMocks, listMocks, saveMock } from '../lib/database.js';
 import { GET as listRoute, POST as createRoute } from '../app/api/mocks/route.js';
@@ -166,4 +166,13 @@ test('what-if targets use valid values and keep saved targets during blank or in
   assert.equal(evaluate(mock(), result.targets).target, 125);
   const edited = resolveSimulationTargets({ physics: '62' });
   assert.equal(evaluate(mock(), edited.targets).target, 187);
+});
+
+test('new mocks prefill saved defaults, including a zero target, with fresh answer counts', () => {
+  const defaults = parseTargetDefaults({ physics: 76, chemistry: 83, math: 0 });
+  const draft = newDraft('2026-12-12', defaults);
+  assert.equal(selectedTargetPreset(draft), 'custom');
+  assert.deepEqual(Object.values(draft.subjects).map((subject) => subject.target), ['76', '83', '0']);
+  assert.deepEqual(Object.values(draft.subjects).map((subject) => subject.correct), ['0', '0', '0']);
+  assert.equal(parseTargetDefaults({ physics: 76, chemistry: 83, math: 101 }), null);
 });

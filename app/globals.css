@@ -230,6 +230,8 @@ tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
 .session-note { margin-top: .9rem; }
 .session-note p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .3rem; max-width: 72ch; }
 .form-meta { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, 1fr); gap: 14px; padding: 16px 18px; }
+.target-preference { display: grid; align-content: start; justify-items: start; gap: .4rem; min-width: 0; }
+.target-preference label { width: 100%; }
 .logger-body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, .8fr); gap: 21px; align-items: start; }
 .subject-entry { padding: 16px 18px 0; }
 .subject-entry .section-title { margin-bottom: 13px; }
@@ -329,7 +331,7 @@ tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
   .metrics > div + div { padding-left: 6px; }
   .context-date { display: flex; gap: .55rem; text-align: left; }
   .form-meta { grid-template-columns: 1fr 1fr; }
-  .form-meta label:first-child { grid-column: 1 / -1; }
+  .form-meta > label:first-child { grid-column: 1 / -1; }
   .row-title { align-items: start; }
   .history-records :is(table, tbody) { display: block; }
   .history-records thead {
@@ -361,5 +363,5 @@ tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
   .brand-mark { width: 27px; height: 27px; }
   .theme-switch { padding-inline: .51rem; font-size: .82rem; }
   .form-meta { grid-template-columns: 1fr; }
-  .form-meta label:first-child { grid-column: auto; }
+  .form-meta > label:first-child { grid-column: auto; }
 }

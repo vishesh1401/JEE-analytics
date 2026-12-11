@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { evaluate, mockDraft, newDraft, SUBJECTS, validateMock } from '../lib/analytics.js';
+import { evaluate, mockDraft, newDraft, parseTargetDefaults, selectedTargetPreset, SUBJECTS, validateMock } from '../lib/analytics.js';
 import MockForm from './mock-form.js';
 import Overview, { displayDate } from './overview.js';
 import History from './history.js';
 import Icon from './icon.js';
 
 const DRAFT_KEY = 'jee-next-draft-v1';
+const TARGET_DEFAULTS_KEY = 'jee-target-defaults-v1';
 const MAX_CSV_BYTES = 5 * 1024 * 1024;
 const MODES = [['overview', 'Overview'], ['log', 'Log mock'], ['history', 'History']];
 
@@ -37,6 +38,7 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
   const [activeId, setActiveId] = useState(initialMocks[0]?.id);
   const [preview, setPreview] = useState(null);
   const [draft, setDraft] = useState(() => newDraft());
+  const [defaultTargets, setDefaultTargets] = useState(null);
   const [edit, setEdit] = useState(null);
   const [simulations, setSimulations] = useState({});
   const [dark, setDark] = useState(false);
@@ -46,6 +48,7 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
   const heading = useRef(null);
   const working = useRef(false);
   const editor = edit?.draft ?? draft;
+  const targetValues = parseTargetDefaults(Object.fromEntries(SUBJECTS.map(({ key }) => [key, editor.subjects[key].target])));
   const { record, errors } = validateMock(editor);
   const analysis = Object.keys(errors).length ? null : evaluate(record);
   const active = preview ?? mocks.find(({ id }) => id === activeId) ?? mocks[0];
@@ -54,6 +57,11 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
   useEffect(() => {
     const date = today();
     let saved;
+    let defaults = null;
+    try {
+      defaults = parseTargetDefaults(JSON.parse(localStorage.getItem(TARGET_DEFAULTS_KEY)));
+      setDefaultTargets(defaults);
+    } catch { /* Start with the built-in targets. */ }
     try {
       saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
       setDark(localStorage.getItem('jee-theme') === 'dark');
@@ -62,7 +70,7 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
         typeof saved.notes === 'string' && SUBJECTS.every(({ key }) => saved.subjects?.[key])) {
       setDraft(saved);
     } else {
-      setDraft(newDraft(date));
+      setDraft(newDraft(date, defaults));
     }
   }, []);
 
@@ -81,6 +89,29 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
   function setNewDraft(next) {
     setDraft(next);
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(next)); } catch { /* Keep the in-memory draft. */ }
+  }
+
+  function rememberTargets(targets) {
+    setDefaultTargets(targets);
+    try {
+      localStorage.setItem(TARGET_DEFAULTS_KEY, JSON.stringify(targets));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function saveTargetDefaults() {
+    if (!targetValues) return;
+    const stored = rememberTargets(targetValues);
+    if (edit && !draft.name && !draft.notes && SUBJECTS.every(({ key }) =>
+      draft.subjects[key].correct === '0' && draft.subjects[key].incorrect === '0')) {
+      setNewDraft(newDraft(draft.date || today(), targetValues));
+    }
+    setNotice(stored ? { title: 'Default targets saved for future mocks in this browser.' } : {
+      error: true, title: 'Browser storage is unavailable. These defaults are available until you close or reload this page.',
+    });
+    window.scrollTo({ top: 0 });
   }
 
   function toggleTheme() {
@@ -143,10 +174,15 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
         });
       setMocks((previous) => orderNewest([saved, ...previous.filter(({ id }) => id !== saved.id)]));
       setSimulations((previous) => ({ ...previous, [saved.id]: {} }));
+      const remember = !edited && selectedTargetPreset(draft) === 'custom';
+      const stored = !remember || rememberTargets(targetValues);
       if (edited) setEdit(null);
-      else setNewDraft(newDraft(today()));
+      else setNewDraft(newDraft(today(), remember ? targetValues : defaultTargets));
       showMock(saved.id);
-      setNotice({ title: edited ? 'Mock updated.' : 'Mock saved to History.' });
+      setNotice({
+        title: edited ? 'Mock updated.' : remember && stored ? 'Mock saved. Custom targets will prefill future mocks.' : 'Mock saved to History.',
+        details: stored ? undefined : ['Browser storage is unavailable. Default targets are available until you close or reload this page.'],
+      });
     });
   }
 
@@ -266,8 +302,9 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
           {mode === 'log' && <MockForm draft={editor} editing={edit !== null} busy={busy || loadingHistory} analysis={analysis} errors={errors}
             attempted={SUBJECTS.some(({ key }) => Number(editor.subjects[key].correct) + Number(editor.subjects[key].incorrect) > 0)}
             onChange={(next) => edit ? setEdit({ ...edit, draft: next }) : setNewDraft(next)}
-            onSave={save} onPreview={previewMock}
-            onReset={() => { if (edit) { setEdit(null); navigate('history'); } else setNewDraft(newDraft(today())); }} />}
+            onSave={save} onPreview={previewMock} onSaveTargetDefaults={saveTargetDefaults}
+            canSaveTargetDefaults={targetValues !== null}
+            onReset={() => { if (edit) { setEdit(null); navigate('history'); } else setNewDraft(newDraft(today(), defaultTargets)); }} />}
           {mode === 'history' && <History mocks={mocks} busy={busy || loadingHistory} onExport={browserStorage ? exportHistory : undefined} onOpen={showMock} onEdit={beginEdit} onDelete={removeMock}
             onImport={importFile} onNew={() => { setEdit(null); navigate('log'); }} />}
         </div>

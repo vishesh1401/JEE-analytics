@@ -34,7 +34,7 @@ Use a regular `npm run build` to switch the production build back to local SQLit
 
 ## Use the workspace
 
-- **Log mock** shows scores while you type. Preview the analysis or save it to History. The new-mock draft stays in this browser across refreshes.
+- **Log mock** shows scores while you type. Preview the analysis or save it to History. The new-mock draft stays in this browser across refreshes. Saving a new mock with Custom targets makes them the defaults for future mocks. Use **Save as default** to set them without saving a mock.
 - **Overview** shows accuracy, attempts, the marks ledger, subject targets, and study priorities. Change what-if targets to simulate a goal. Edit the mock in History to save a new target.
 - **History** charts score, accuracy, and marks lost. A rolling average appears after three mocks. Open, edit, or delete a saved record, or use the CSV controls.
 - Use the **Dark mode** control in navigation to change appearance. The browser remembers the preference.
