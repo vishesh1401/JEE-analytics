@@ -1,0 +1,12 @@
+[theme]
+base = "light"
+primaryColor = "#23569B"
+backgroundColor = "#F7F5F0"
+secondaryBackgroundColor = "#EFECE5"
+textColor = "#1B2028"
+font = "sans serif"
+chartCategoricalColors = ["#23569B", "#776757", "#236B4E", "#A63232"]
+showWidgetBorder = true
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,283 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { evaluate, mockDraft, newDraft, SUBJECTS, validateMock } from '../lib/analytics.js';
+import MockForm from './mock-form.js';
+import Overview, { displayDate } from './overview.js';
+import History from './history.js';
+import Icon from './icon.js';
+
+const DRAFT_KEY = 'jee-next-draft-v1';
+const MAX_CSV_BYTES = 5 * 1024 * 1024;
+const MODES = [['overview', 'Overview'], ['log', 'Log mock'], ['history', 'History']];
+
+function today() {
+  return new Date().toLocaleDateString('sv-SE');
+}
+
+async function request(url, options) {
+  const response = await fetch(url, options);
+  if (response.status === 204) return;
+  const data = await response.json();
+  if (!response.ok) {
+    const error = new Error(data.error || 'Could not complete this action.');
+    error.details = data.details;
+    throw error;
+  }
+  return data;
+}
+
+function orderNewest(mocks) {
+  return [...mocks].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+}
+
+export default function Workspace({ initialMocks, browserStorage = false }) {
+  const [mocks, setMocks] = useState(initialMocks);
+  const [mode, setMode] = useState('overview');
+  const [activeId, setActiveId] = useState(initialMocks[0]?.id);
+  const [preview, setPreview] = useState(null);
+  const [draft, setDraft] = useState(() => newDraft());
+  const [edit, setEdit] = useState(null);
+  const [simulations, setSimulations] = useState({});
+  const [dark, setDark] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(browserStorage);
+  const [notice, setNotice] = useState(null);
+  const heading = useRef(null);
+  const working = useRef(false);
+  const editor = edit?.draft ?? draft;
+  const { record, errors } = validateMock(editor);
+  const analysis = Object.keys(errors).length ? null : evaluate(record);
+  const active = preview ?? mocks.find(({ id }) => id === activeId) ?? mocks[0];
+  const activeKey = active?.id ?? 'preview';
+
+  useEffect(() => {
+    const date = today();
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
+      setDark(localStorage.getItem('jee-theme') === 'dark');
+    } catch { /* Browser storage may be unavailable. */ }
+    if (typeof saved?.name === 'string' && typeof saved.date === 'string' &&
+        typeof saved.notes === 'string' && SUBJECTS.every(({ key }) => saved.subjects?.[key])) {
+      setDraft(saved);
+    } else {
+      setDraft(newDraft(date));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!browserStorage) return;
+    let current = true;
+    import('../lib/browser-storage.js').then(({ listBrowserMocks }) => listBrowserMocks())
+      .then((stored) => { if (current) setMocks(orderNewest(stored)); })
+      .catch(() => {
+        if (current) setNotice({ error: true, title: 'Could not open browser history. Check that this site can use browser storage.' });
+      })
+      .finally(() => { if (current) setLoadingHistory(false); });
+    return () => { current = false; };
+  }, [browserStorage]);
+
+  function setNewDraft(next) {
+    setDraft(next);
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(next)); } catch { /* Keep the in-memory draft. */ }
+  }
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.dataset.theme = next ? 'dark' : 'light';
+    try { localStorage.setItem('jee-theme', next ? 'dark' : 'light'); } catch { /* Theme remains active. */ }
+  }
+
+  function navigate(next) {
+    setMode(next);
+    setNotice(null);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+
+  function changeMock(id) {
+    setPreview(null);
+    setActiveId(id);
+    setNotice(null);
+  }
+
+  function showMock(id) {
+    changeMock(id);
+    navigate('overview');
+  }
+
+  function beginEdit(mock) {
+    setEdit({ id: mock.id, draft: mockDraft(mock) });
+    navigate('log');
+  }
+
+  async function perform(work) {
+    if (working.current) return false;
+    working.current = true;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await work();
+      return true;
+    } catch (error) {
+      setNotice({ error: true, title: error.message, details: error.details });
+      return false;
+    } finally {
+      working.current = false;
+      setBusy(false);
+    }
+  }
+
+  function save() {
+    if (!analysis) return;
+    const edited = edit !== null;
+    const url = edited ? `/api/mocks/${edit.id}` : '/api/mocks';
+    void perform(async () => {
+      const saved = browserStorage
+        ? await (await import('../lib/browser-storage.js')).saveBrowserMock(record, edit?.id)
+        : await request(url, {
+          method: edited ? 'PATCH' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record),
+        });
+      setMocks((previous) => orderNewest([saved, ...previous.filter(({ id }) => id !== saved.id)]));
+      setSimulations((previous) => ({ ...previous, [saved.id]: {} }));
+      if (edited) setEdit(null);
+      else setNewDraft(newDraft(today()));
+      showMock(saved.id);
+      setNotice({ title: edited ? 'Mock updated.' : 'Mock saved to History.' });
+    });
+  }
+
+  function previewMock() {
+    if (!analysis) return;
+    setSimulations((previous) => ({ ...previous, preview: {} }));
+    setPreview({ ...record, name: draft.name.trim() || `Preview (${draft.date})` });
+    navigate('overview');
+  }
+
+  function removeMock(id) {
+    return perform(async () => {
+      if (browserStorage) await (await import('../lib/browser-storage.js')).deleteBrowserMock(id);
+      else await request(`/api/mocks/${id}`, { method: 'DELETE' });
+      setMocks((previous) => previous.filter((mock) => mock.id !== id));
+      if (activeId === id) setActiveId(undefined);
+      if (edit?.id === id) setEdit(null);
+      setNotice({ title: 'Mock deleted.' });
+    });
+  }
+
+  function importFile(file) {
+    return perform(async () => {
+      if (file.size > MAX_CSV_BYTES) throw new Error('Choose a CSV of 5 MB or less.');
+      const result = browserStorage
+        ? await (await import('../lib/browser-storage.js')).importBrowserMocks(file)
+        : await request('/api/mocks/csv', {
+          method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: file,
+        });
+      const { added, skipped } = result;
+      if (browserStorage) setMocks(orderNewest(result.mocks));
+      else if (added) {
+        try {
+          setMocks(await request('/api/mocks', { cache: 'no-store' }));
+        } catch {
+          setNotice({ title: `Imported ${added} mock(s). Reload to view the refreshed history.` });
+          return;
+        }
+      }
+      setNotice({ title: `Imported ${added} mock(s). Skipped ${skipped} exact duplicate(s).` });
+    });
+  }
+
+  function exportHistory() {
+    return perform(async () => {
+      await (await import('../lib/browser-storage.js')).downloadBrowserMocks();
+    });
+  }
+
+  const title = mode === 'log' ? edit ? 'Edit mock' : 'Log a mock' : mode === 'history' ? 'Mock history' : 'Performance overview';
+  const description = mode === 'log' ? 'Enter your answer counts and check the score as you go.' :
+    mode === 'history' ? 'Review past tests and see how your results are changing.' :
+      active ? 'Review your marks, target gaps, and what to practise next.' : 'Start with a recent mock or import your existing results.';
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#workspace">Skip to main content</a>
+      <header className="rail">
+        <button className="brand" onClick={() => navigate('overview')}>
+          <span className="brand-mark"><Icon name="brand" /></span>
+          <span>JEE Analytics</span>
+        </button>
+        <nav aria-label="Workspace">
+          {MODES.map(([key, caption]) => (
+            <button key={key} onClick={() => navigate(key)} aria-current={key === mode ? 'page' : undefined}>
+              <Icon name={key} /><span>{caption}</span>
+              <span className="nav-indicator"><Icon name="chevron" /></span>
+            </button>
+          ))}
+        </nav>
+        <button className="theme-switch" aria-pressed={dark} onClick={toggleTheme}>
+          <Icon name={dark ? 'moon' : 'sun'} />
+          <span>Dark mode</span>
+        </button>
+      </header>
+      <main className="workspace" id="workspace" tabIndex={-1}>
+        <div className="page-heading">
+          <div>
+            <h1 ref={heading} tabIndex={-1}>{title}</h1>
+            <p>{description}</p>
+          </div>
+          {mode === 'overview' && active && <button className="primary" onClick={() => {
+            setEdit(null);
+            navigate('log');
+          }}><Icon name="plus" />Log mock</button>}
+        </div>
+        {loadingHistory && <p className="notice" role="status">Opening your browser history…</p>}
+        {notice && <div className={`notice ${notice.error ? 'error-notice' : ''}`} role={notice.error ? 'alert' : 'status'}>
+          <p>{notice.title}</p>
+          {!!notice.details?.length && <ul>{notice.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}
+        </div>}
+        <div className="view-content" key={mode}>
+          {mode === 'overview' && !loadingHistory && (active ? <>
+            <div className="mock-context">
+              {preview ? <>
+                <div><strong>{preview.name}</strong><p>Unsaved preview · {displayDate(preview.date)}</p></div>
+                <button onClick={() => setPreview(null)}>Exit preview</button>
+              </> : <>
+                <label>Reviewing mock
+                  <select value={active.id} onChange={(event) => changeMock(Number(event.target.value))}>
+                    {mocks.map((mock) => <option key={mock.id} value={mock.id}>{mock.name}</option>)}
+                  </select>
+                </label>
+                <div className="context-date"><strong>{displayDate(active.date)}</strong><span>{mocks.length} saved {mocks.length === 1 ? 'mock' : 'mocks'}</span></div>
+              </>}
+            </div>
+            <Overview key={activeKey} mock={active} history={mocks} whatIf={simulations[activeKey] ?? {}}
+              setWhatIf={(values) => setSimulations((previous) => ({ ...previous, [activeKey]: values }))} />
+          </> : (
+            <section className="empty-state surface">
+              <h2>Log your first mock</h2>
+              <p>Enter your correct and incorrect answers for Physics, Chemistry, and Mathematics to get a score and a study plan.</p>
+              <div className="actions"><button className="primary" onClick={() => navigate('log')}><Icon name="plus" />Log mock</button>
+                <button onClick={() => navigate('history')}>Import past results</button></div>
+            </section>
+          ))}
+          {mode === 'log' && <MockForm draft={editor} editing={edit !== null} busy={busy || loadingHistory} analysis={analysis} errors={errors}
+            attempted={SUBJECTS.some(({ key }) => Number(editor.subjects[key].correct) + Number(editor.subjects[key].incorrect) > 0)}
+            onChange={(next) => edit ? setEdit({ ...edit, draft: next }) : setNewDraft(next)}
+            onSave={save} onPreview={previewMock}
+            onReset={() => { if (edit) { setEdit(null); navigate('history'); } else setNewDraft(newDraft(today())); }} />}
+          {mode === 'history' && <History mocks={mocks} busy={busy || loadingHistory} onExport={browserStorage ? exportHistory : undefined} onOpen={showMock} onEdit={beginEdit} onDelete={removeMock}
+            onImport={importFile} onNew={() => { setEdit(null); navigate('log'); }} />}
+        </div>
+        <footer className="workspace-footer">
+          <strong>JEE Main marking</strong>
+          <span><b>+4</b> correct</span><span><b>−1</b> incorrect</span><span><b>0</b> skipped</span>
+          <span>75 questions · 300 marks</span>
+          {browserStorage && <span>Mocks are saved in this browser.</span>}
+        </footer>
+      </main>
+    </div>
+  );
+}

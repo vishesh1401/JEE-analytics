@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T20:42:37Z",
+  "title": "Design System: JEE Analytics",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Mineral canvas",
+        "canonical": "#eaf0eb",
+        "tonalRamp": ["#0a0c0a", "#1f2320", "#383c38", "#525753", "#6e736f", "#929793", "#bbbfbb", "#edefed"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Pale surface",
+        "canonical": "#f8fbf7",
+        "tonalRamp": ["#0b0b0a", "#212220", "#393b38", "#545653", "#70726f", "#949693", "#bcbebc", "#eeefed"]
+      },
+      "quiet": {
+        "role": "neutral",
+        "displayName": "Quiet green",
+        "canonical": "#e2ebe3",
+        "tonalRamp": ["#090c0a", "#1e231f", "#363c37", "#505851", "#6c746d", "#909891", "#b9c0ba", "#ecefed"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep ink",
+        "canonical": "#162e2b",
+        "tonalRamp": ["#060d0c", "#152523", "#2a3f3c", "#435b57", "#5e7874", "#839b97", "#afc2bf", "#e8f1ef"]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Supporting text",
+        "canonical": "#425a52",
+        "tonalRamp": ["#060d0a", "#162520", "#2b3f39", "#445b53", "#5f786f", "#849b93", "#b0c3bc", "#e8f1ee"]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Panel rule",
+        "canonical": "#c7d6cc",
+        "tonalRamp": ["#080c0a", "#1c241f", "#333e37", "#4c5951", "#68756d", "#8c9990", "#b6c1ba", "#ebf0ed"]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control border",
+        "canonical": "#668479",
+        "tonalRamp": ["#050d0a", "#132620", "#284038", "#405c52", "#5b796e", "#819d92", "#aec4bb", "#e7f1ed"]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Action green",
+        "canonical": "#1e5a49",
+        "tonalRamp": ["#000f09", "#00291e", "#104436", "#296150", "#457f6c", "#6ea290", "#a0c8ba", "#e1f3ec"]
+      },
+      "action-text": {
+        "role": "primary",
+        "displayName": "Action text",
+        "canonical": "#f8fbf7",
+        "tonalRamp": ["#0b0b0a", "#212220", "#393b38", "#545653", "#70726f", "#949693", "#bcbebc", "#eeefed"]
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "Action hover",
+        "canonical": "#164638",
+        "tonalRamp": ["#020e0a", "#08281f", "#1b4337", "#335f51", "#4e7d6d", "#75a091", "#a5c7ba", "#e3f3ed"]
+      },
+      "sage": {
+        "role": "success",
+        "displayName": "Progress green",
+        "canonical": "#306749",
+        "tonalRamp": ["#010f06", "#032917", "#15452c", "#2d6245", "#487f60", "#70a385", "#a2c9b0", "#e2f4e8"]
+      },
+      "penalty": {
+        "role": "error",
+        "displayName": "Penalty rust",
+        "canonical": "#8b392b",
+        "tonalRamp": ["#1b0301", "#410c05", "#652015", "#88392b", "#aa5546", "#cd7c6c", "#edab9e", "#ffe9e4"]
+      },
+      "warning": {
+        "role": "warning",
+        "displayName": "Shortfall ochre",
+        "canonical": "#775019",
+        "tonalRamp": ["#130800", "#311c00", "#523300", "#724c18", "#916934", "#b48d5e", "#d7b893", "#faecdc"]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Petrol rail",
+        "canonical": "#172f35",
+        "tonalRamp": ["#050d0f", "#142429", "#293e44", "#425a60", "#5d777d", "#829aa1", "#aec2c7", "#e8f0f3"]
+      },
+      "rail-text": {
+        "role": "neutral",
+        "displayName": "Rail text",
+        "canonical": "#f2f7ef",
+        "tonalRamp": ["#0a0c09", "#20231e", "#383c36", "#535750", "#6f736c", "#939790", "#bcbfba", "#edefec"]
+      },
+      "rail-muted": {
+        "role": "neutral",
+        "displayName": "Muted rail text",
+        "canonical": "#b7c9c5",
+        "tonalRamp": ["#070c0b", "#1a2422", "#313e3b", "#4a5956", "#657672", "#8a9996", "#b4c1be", "#eaf0ef"]
+      },
+      "rail-edge": {
+        "role": "neutral",
+        "displayName": "Rail outline",
+        "canonical": "#40585b",
+        "tonalRamp": ["#060d0e", "#152527", "#2a3f41", "#435a5d", "#5e777a", "#839a9d", "#afc2c4", "#e8f0f1"]
+      },
+      "rail-active": {
+        "role": "neutral",
+        "displayName": "Current navigation",
+        "canonical": "#2b4549",
+        "tonalRamp": ["#050d0e", "#142527", "#293f42", "#415a5e", "#5c777b", "#819b9f", "#aec2c5", "#e7f0f2"]
+      },
+      "ledger": {
+        "role": "neutral",
+        "displayName": "Score surface",
+        "canonical": "#1a423d",
+        "tonalRamp": ["#030e0c", "#0c2723", "#20413d", "#375e58", "#527b75", "#799e98", "#a8c5c0", "#e5f2ef"]
+      },
+      "ledger-text": {
+        "role": "neutral",
+        "displayName": "Score surface text",
+        "canonical": "#f5f9ef",
+        "tonalRamp": ["#0b0c09", "#20221d", "#393c35", "#53574f", "#70736a", "#93978e", "#bcbfb8", "#eeefec"]
+      },
+      "ledger-muted": {
+        "role": "neutral",
+        "displayName": "Muted score surface text",
+        "canonical": "#c2d5c7",
+        "tonalRamp": ["#080d09", "#1a251d", "#313e35", "#4a5a4e", "#65776a", "#8a9a8e", "#b5c2b8", "#eaf0ec"]
+      },
+      "ledger-edge": {
+        "role": "neutral",
+        "displayName": "Score surface rule",
+        "canonical": "#53746a",
+        "tonalRamp": ["#040e0b", "#112620", "#264139", "#3e5d53", "#597a70", "#7e9d93", "#acc4bc", "#e6f1ee"]
+      },
+      "leaf": {
+        "role": "success",
+        "displayName": "Correct leaf",
+        "canonical": "#d9eea3",
+        "tonalRamp": ["#090d00", "#1d2600", "#344100", "#4d5d15", "#697a33", "#8d9e5d", "#b7c593", "#ebf2db"]
+      },
+      "clay": {
+        "role": "error",
+        "displayName": "Incorrect clay",
+        "canonical": "#f3ab92",
+        "tonalRamp": ["#180501", "#3b1406", "#5d2917", "#7e422d", "#9f5e47", "#c2846e", "#e3b09f", "#ffe9e2"]
+      },
+      "unmarked": {
+        "role": "neutral",
+        "displayName": "Skipped green",
+        "canonical": "#789990",
+        "tonalRamp": ["#040d0b", "#122621", "#26413a", "#3e5c55", "#597971", "#7f9d95", "#acc4bd", "#e7f1ee"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles at the top of each view."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Headings within the workspace."
+      },
+      "score": {
+        "displayName": "Score",
+        "purpose": "Net score in the overview ledger."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Supporting copy and controls."
+      },
+      "field-label": {
+        "displayName": "Field label",
+        "purpose": "Labels above form fields."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "view-arrival",
+        "value": "190ms cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "A 4px rise and short fade on view changes. Disabled with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow-rail",
+        "value": "1100px"
+      },
+      {
+        "name": "header-nav",
+        "value": "860px"
+      },
+      {
+        "name": "stacked-analysis",
+        "value": "700px"
+      },
+      {
+        "name": "labeled-records",
+        "value": "560px"
+      },
+      {
+        "name": "text-nav",
+        "value": "350px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Starts logging from the overview.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"></path></svg>Log mock</button>",
+      "css": ".ds-button-primary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .52rem; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--accent, #1e5a49); border-radius: 7px; background: var(--accent, #1e5a49); color: var(--action-text, #f8fbf7); font: 650 15px/1.5 \"Public Sans Variable\", sans-serif; cursor: pointer; }\n.ds-button-primary svg { width: 1.2em; height: 1.2em; flex: 0 0 auto; }\n.ds-button-primary:is(:hover, :active):not(:disabled) { background: var(--action-hover, #164638); border-color: var(--action-hover, #164638); }\n.ds-button-primary:focus-visible { outline: 2px solid var(--accent, #1e5a49); outline-offset: 3px; }\n.ds-button-primary:disabled { opacity: .6; cursor: default; }"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Previews a valid unsaved mock.",
+      "html": "<button type=\"button\" class=\"ds-button-secondary\">Preview</button>",
+      "css": ".ds-button-secondary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .52rem; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--control, #668479); border-radius: 7px; background: var(--surface, #f8fbf7); color: var(--ink, #162e2b); font: 650 15px/1.5 \"Public Sans Variable\", sans-serif; cursor: pointer; }\n.ds-button-secondary svg { width: 1.2em; height: 1.2em; flex: 0 0 auto; }\n.ds-button-secondary:is(:hover, :active):not(:disabled) { background: var(--quiet, #e2ebe3); border-color: var(--accent, #1e5a49); }\n.ds-button-secondary:focus-visible { outline: 2px solid var(--accent, #1e5a49); outline-offset: 3px; }\n.ds-button-secondary:disabled { opacity: .6; cursor: default; }"
+    },
+    {
+      "name": "Destructive button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Confirms removal of a saved mock.",
+      "html": "<button type=\"button\" class=\"ds-button-danger\">Confirm delete</button>",
+      "css": ".ds-button-danger { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .52rem; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--penalty, #8b392b); border-radius: 7px; background: var(--surface, #f8fbf7); color: var(--penalty, #8b392b); font: 650 15px/1.5 \"Public Sans Variable\", sans-serif; cursor: pointer; }\n.ds-button-danger svg { width: 1.2em; height: 1.2em; flex: 0 0 auto; }\n.ds-button-danger:is(:hover, :active):not(:disabled) { background: var(--quiet, #e2ebe3); border-color: var(--accent, #1e5a49); }\n.ds-button-danger:focus-visible { outline: 2px solid var(--accent, #1e5a49); outline-offset: 3px; }\n.ds-button-danger:disabled { opacity: .6; cursor: default; }"
+    },
+    {
+      "name": "Number input",
+      "kind": "input",
+      "refersTo": "number-input",
+      "description": "Enters a count or target in a labeled field.",
+      "html": "<label class=\"ds-number-label\">Correct<input class=\"ds-number-input\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"25\" step=\"1\" value=\"18\" aria-label=\"Physics correct\"></label>",
+      "css": ".ds-number-label { display: grid; gap: .4rem; min-width: 0; color: var(--ink, #162e2b); font: 650 .81rem/1.5 \"Public Sans Variable\", sans-serif; }\n.ds-number-input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--control, #668479); border-radius: 7px; background: var(--surface, #f8fbf7); color: var(--ink, #162e2b); caret-color: var(--accent, #1e5a49); font: 450 .95rem/1.5 \"Public Sans Variable\", sans-serif; font-variant-numeric: tabular-nums; }\n.ds-number-input:focus-visible { outline: 2px solid var(--accent, #1e5a49); outline-offset: 3px; }"
+    },
+    {
+      "name": "Current navigation",
+      "kind": "nav",
+      "refersTo": "navigation-current",
+      "description": "Identifies the current workspace view in the petrol rail.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Workspace\"><button class=\"ds-nav-button\" type=\"button\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z\"></path></svg><span>Overview</span><span class=\"ds-nav-indicator\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"></path></svg></span></button></nav>",
+      "css": ".ds-rail { padding: 8px; background: var(--rail, #172f35); color: var(--rail-text, #f2f7ef); }\n.ds-nav-button { box-sizing: border-box; display: flex; align-items: center; justify-content: start; gap: .65rem; width: 100%; min-height: 44px; padding: .5rem .9rem; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--rail-muted, #b7c9c5); font: 650 .89rem/1.5 \"Public Sans Variable\", sans-serif; cursor: pointer; }\n.ds-nav-button svg { display: block; width: 1.2em; height: 1.2em; }\n.ds-nav-button:is(:hover, :active, [aria-current]) { background: var(--rail-active, #2b4549); color: var(--rail-text, #f2f7ef); }\n.ds-nav-button[aria-current] { border-color: var(--rail-edge, #40585b); }\n.ds-nav-button[aria-current] > svg { color: var(--leaf, #d9eea3); }\n.ds-nav-indicator { margin-left: auto; }\n.ds-nav-button:focus-visible { outline: 2px solid var(--leaf, #d9eea3); outline-offset: 3px; }"
+    },
+    {
+      "name": "Score ledger",
+      "kind": "card",
+      "refersTo": "score-ledger",
+      "description": "Shows the net score, answer composition, and key diagnostics.",
+      "html": "<section class=\"ds-ledger\" aria-label=\"Net score\"><div class=\"ds-ledger-head\"><div><h2>Net score</h2><p class=\"ds-score\">198<span> / 300</span></p></div><p class=\"ds-equation\"><strong>208</strong> earned − <strong>10</strong> penalty</p></div><div class=\"ds-answer-strip\" role=\"img\" aria-label=\"52 correct, 10 incorrect, 13 skipped out of 75 questions\"><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-correct\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-incorrect\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span><span class=\"ds-mark-skipped\"></span></div><div class=\"ds-legend\" aria-hidden=\"true\"><span><i class=\"ds-mark-correct\"></i><b>52</b> correct</span><span><i class=\"ds-mark-incorrect\"></i><b>10</b> incorrect</span><span><i class=\"ds-mark-skipped\"></i><b>13</b> skipped</span></div><dl class=\"ds-metrics\"><div><dt>Accuracy</dt><dd>83.9%</dd><dd>62/75 attempted</dd></div><div><dt>Marks lost</dt><dd class=\"ds-lost\">10</dd><dd>+10 if skipped</dd></div><div><dt>Vs. target</dt><dd>−12</dd><dd>Goal 210/300</dd></div></dl></section>",
+      "css": ".ds-ledger { box-sizing: border-box; padding: 20px 24px 17px; border: 1px solid var(--ledger-edge, #53746a); border-radius: var(--radius, 14px); background: var(--ledger, #1a423d); color: var(--ledger-text, #f5f9ef); font: 400 15px/1.5 \"Public Sans Variable\", sans-serif; }\n.ds-ledger-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 2px 16px; }\n.ds-ledger h2 { margin: 0; color: var(--ledger-muted, #c2d5c7); font: 630 .85rem/1.3 \"Public Sans Variable\", sans-serif; letter-spacing: .015em; }\n.ds-score { margin: 0; padding-bottom: .12em; color: var(--leaf, #d9eea3); font: 700 clamp(4rem, 8.2vw, 6rem)/.87 var(--display, \"Barlow Condensed\", \"Public Sans Variable\", sans-serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }\n.ds-score span { color: var(--ledger-muted, #c2d5c7); font: 530 .95rem/1 \"Public Sans Variable\", sans-serif; letter-spacing: 0; }\n.ds-equation { align-self: center; margin: 0; color: var(--ledger-muted, #c2d5c7); font-size: .84rem; }\n.ds-equation strong, .ds-legend b { color: var(--ledger-text, #f5f9ef); }\n.ds-answer-strip { display: grid; grid-template-columns: repeat(75, minmax(0, 1fr)); gap: 2px; height: 16px; margin-top: 8px; }\n.ds-answer-strip span, .ds-legend i { border-radius: 1px; }\n.ds-mark-correct { background: var(--leaf, #d9eea3); }\n.ds-mark-incorrect { background: var(--clay, #f3ab92); }\n.ds-mark-skipped { background: var(--unmarked, #789990); }\n.ds-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .9rem; margin-top: 7px; color: var(--ledger-muted, #c2d5c7); font-size: .75rem; }\n.ds-legend i { display: inline-block; width: 7px; height: 7px; margin-right: .36rem; vertical-align: .06em; }\n.ds-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 15px 0 0; padding-top: 12px; border-top: 1px solid var(--ledger-edge, #53746a); }\n.ds-metrics > div + div { padding-left: 12px; border-left: 1px solid var(--ledger-edge, #53746a); }\n.ds-metrics dd { margin: 0; }\n.ds-metrics dt, .ds-metrics dd:last-child { color: var(--ledger-muted, #c2d5c7); font-size: .76rem; }\n.ds-metrics dd:first-of-type { font: 700 1.92rem/1 var(--display, \"Barlow Condensed\", \"Public Sans Variable\", sans-serif); font-variant-numeric: tabular-nums; }\n.ds-metrics dd.ds-lost { color: var(--clay, #f3ab92); }\n@media (max-width: 560px) { .ds-ledger { padding: 14px 13px 13px; } .ds-score { font-size: 4.3rem; } .ds-answer-strip { height: 13px; gap: 1px; } .ds-metrics dd:first-of-type { font-size: 1.62rem; } .ds-metrics > div + div { padding-left: 6px; } }"
+    },
+    {
+      "name": "Study plan",
+      "kind": "card",
+      "refersTo": "study-plan",
+      "description": "Groups a subject diagnosis and the next study action.",
+      "html": "<section class=\"ds-study-plan\" aria-label=\"Study action plan\"><h2>Study action plan</h2><article class=\"ds-study-action\"><header><h3>Physics</h3><span>Below target</span></header><p>Review the concepts behind the questions you missed.</p></article></section>",
+      "css": ".ds-study-plan { box-sizing: border-box; padding: 18px 20px; border: 1px solid var(--border, #c7d6cc); border-radius: var(--radius, 14px); background: var(--quiet, #e2ebe3); color: var(--ink, #162e2b); font: 400 15px/1.5 \"Public Sans Variable\", sans-serif; }\n.ds-study-plan h2 { margin: 0; font: 700 1.85rem/1 var(--display, \"Barlow Condensed\", \"Public Sans Variable\", sans-serif); letter-spacing: .002em; }\n.ds-study-action { padding-top: .78rem; margin-top: .78rem; border-top: 1px solid var(--border, #c7d6cc); }\n.ds-study-action header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .18rem .6rem; }\n.ds-study-action h3 { margin: 0; font-size: .98rem; line-height: 1.3; font-weight: 700; }\n.ds-study-action header span { color: var(--warning, #775019); font-size: .78rem; font-weight: 680; }\n.ds-study-action p { margin: .27rem 0 0; color: var(--secondary, #425a52); font-size: .87rem; }"
+    },
+    {
+      "name": "Trend metrics",
+      "kind": "custom",
+      "refersTo": "trend-metrics",
+      "description": "Selects the metric plotted in History.",
+      "html": "<div class=\"ds-segment\" role=\"group\" aria-label=\"Trend metric\"><button class=\"ds-segment-button\" type=\"button\" aria-pressed=\"true\">Score</button><button class=\"ds-segment-button\" type=\"button\" aria-pressed=\"false\">Accuracy</button><button class=\"ds-segment-button\" type=\"button\" aria-pressed=\"false\">Marks lost</button></div>",
+      "css": ".ds-segment { display: inline-flex; flex-wrap: wrap; padding: 2px; border: 1px solid var(--border, #c7d6cc); border-radius: 8px; background: var(--quiet, #e2ebe3); }\n.ds-segment-button { box-sizing: border-box; min-height: 38px; padding: .25rem .65rem; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--ink, #162e2b); font: 650 .82rem/1.5 \"Public Sans Variable\", sans-serif; white-space: nowrap; cursor: pointer; }\n.ds-segment-button:is(:hover, :active):not(:disabled) { background: var(--quiet, #e2ebe3); border-color: var(--accent, #1e5a49); }\n.ds-segment-button[aria-pressed=\"true\"] { background: var(--surface, #f8fbf7); border-color: var(--control, #668479); color: var(--accent, #1e5a49); }\n.ds-segment-button:focus-visible { outline: 2px solid var(--accent, #1e5a49); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Mock score sheet",
+    "overview": "A petrol rail frames a mineral-green workspace. Large condensed numerals lead the score review. A row of answer marks connects the score to the submitted counts, and ruled rows organize subject targets and study actions.",
+    "keyCharacteristics": [
+      "A dark score surface with leaf-green, clay, and muted green answer marks.",
+      "Condensed headings and large scores, with open sans-serif text for entry and reading.",
+      "Flat panels, straight rules, and restrained color for status and data."
+    ],
+    "rules": [],
+    "dos": [
+      "Do pair every score encoding with a visible label or legend and an accessible description.",
+      "Do use the score surface for the overview result and the live logging readout."
+    ],
+    "donts": [
+      "Don't use the leaf and clay answer marks for unrelated decoration.",
+      "Don't introduce shadows to divide data rows."
+    ]
+  }
+}

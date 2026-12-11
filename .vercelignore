@@ -1,0 +1,15 @@
+.git/
+.github/
+.venv/
+.streamlit/
+.impeccable/
+.env*
+data/
+node_modules/
+.next/
+.vercel/
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.csv
+**/.DS_Store
