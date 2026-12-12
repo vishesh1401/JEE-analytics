@@ -1,3 +1,4 @@
+import { browserProfile } from '../lib/browser-profile.js';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
@@ -175,4 +176,17 @@ test('new mocks prefill saved defaults, including a zero target, with fresh answ
   assert.deepEqual(Object.values(draft.subjects).map((subject) => subject.target), ['76', '83', '0']);
   assert.deepEqual(Object.values(draft.subjects).map((subject) => subject.correct), ['0', '0', '0']);
   assert.equal(parseTargetDefaults({ physics: 76, chemistry: 83, math: 101 }), null);
+});
+
+test('browser profiles keep the old guest keys and separate accounts', () => {
+  const guest = {
+    historyKey: 'personal',
+    draftKey: 'jee-next-draft-v1',
+    targetDefaultsKey: 'jee-target-defaults-v1',
+  };
+  assert.deepEqual(browserProfile(), guest);
+  const profiles = [guest, browserProfile('first-account'), browserProfile('second-account')];
+  for (const field of Object.keys(guest)) {
+    assert.equal(new Set(profiles.map((profile) => profile[field])).size, 3);
+  }
 });

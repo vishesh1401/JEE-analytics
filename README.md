@@ -18,7 +18,7 @@ The local server opens `data/jee_analytics.db` by default. Set `JEE_DB_PATH` to 
 ## Publish and deploy
 
 1. Review the changes and push them to GitHub. The ignore rules keep local databases, exports, and environment files out of the repository. GitHub Actions runs the tests and checks the hosted production build on pushes and pull requests.
-2. In [Vercel](https://vercel.com/new/import), import the GitHub repository and use the repository root and **Next.js** framework preset. The checked-in `vercel.json` selects the install and build commands. The public build requires no database service or environment secrets.
+2. In [Vercel](https://vercel.com/new/import), import the GitHub repository and use the repository root and **Next.js** framework preset. The checked-in `vercel.json` selects the install and build commands. Guest mode works without a database service or secrets. Google sign-in uses the environment variables below.
 3. Open the deployment and save a mock. Reload the page to check that it remains in History.
 
 The Vercel build stores saved mocks in IndexedDB for the current browser and site address. Records are separate across browser profiles, devices, and deployment addresses. Clearing site data removes the hosted history. Use **Export CSV** to back up your results or move them between browsers and your local workspace. The hosted build starts with an empty history and accesses neither your SQLite file nor anyone else's browser data.
@@ -31,6 +31,16 @@ npm start
 ```
 
 Use a regular `npm run build` to switch the production build back to local SQLite. Local and hosted modes share the interface, scoring rules, and CSV schema.
+
+## Enable Google sign-in
+
+Sign-in is optional. Signed-in profiles keep separate mock history, drafts, and target defaults in this browser. Guest history remains available after signing out. To move existing guest mocks to a signed-in profile, export the guest CSV, sign in, and import the CSV. Signed-in history is stored in this browser and does not sync across devices.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create a Web application OAuth client and add the callback URL `https://jee-analytics.vercel.app/api/auth/callback/google`. For a different deployment domain, use that domain in the callback. Use an External audience if visitors outside your organization should sign in.
+2. In [Vercel environment variables](https://vercel.com/docs/environment-variables), set `AUTH_GOOGLE_ID` to the OAuth client ID, `AUTH_GOOGLE_SECRET` to the OAuth client secret, and `AUTH_SECRET` to a random secret generated with `openssl rand -base64 32`. Set `AUTH_URL` to the public origin, such as `https://jee-analytics.vercel.app`. Enter secrets directly in Vercel.
+3. Redeploy, then open the site and select **Sign in with Google**. Auth.js requests only Google’s basic identity scopes.
+
+For a local OAuth test, use a separate Web OAuth client with callback `http://localhost:3000/api/auth/callback/google`. Add the three values to `.env.local`, set `AUTH_URL=http://localhost:3000`, and run `JEE_BROWSER_STORAGE=1 npm run dev`. Open `http://localhost:3000` so the callback and app use the same hostname. Sign-in is available in browser-storage mode.
 
 ## Use the workspace
 

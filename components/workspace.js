@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { evaluate, mockDraft, newDraft, parseTargetDefaults, selectedTargetPreset, SUBJECTS, validateMock } from '../lib/analytics.js';
+import { browserProfile } from '../lib/browser-profile.js';
 import MockForm from './mock-form.js';
 import Overview, { displayDate } from './overview.js';
 import History from './history.js';
 import Icon from './icon.js';
 
-const DRAFT_KEY = 'jee-next-draft-v1';
-const TARGET_DEFAULTS_KEY = 'jee-target-defaults-v1';
+const GUEST_PROFILE = browserProfile();
 const MAX_CSV_BYTES = 5 * 1024 * 1024;
 const MODES = [['overview', 'Overview'], ['log', 'Log mock'], ['history', 'History']];
 
@@ -32,7 +32,10 @@ function orderNewest(mocks) {
   return [...mocks].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 }
 
-export default function Workspace({ initialMocks, browserStorage = false }) {
+export default function Workspace({
+  initialMocks, browserStorage = false, profile = GUEST_PROFILE, accountControl = null, signedIn = false,
+}) {
+  const { draftKey, historyKey, targetDefaultsKey } = profile;
   const [mocks, setMocks] = useState(initialMocks);
   const [mode, setMode] = useState('overview');
   const [activeId, setActiveId] = useState(initialMocks[0]?.id);
@@ -59,11 +62,11 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
     let saved;
     let defaults = null;
     try {
-      defaults = parseTargetDefaults(JSON.parse(localStorage.getItem(TARGET_DEFAULTS_KEY)));
+      defaults = parseTargetDefaults(JSON.parse(localStorage.getItem(targetDefaultsKey)));
       setDefaultTargets(defaults);
     } catch { /* Start with the built-in targets. */ }
     try {
-      saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
+      saved = JSON.parse(localStorage.getItem(draftKey));
       setDark(localStorage.getItem('jee-theme') === 'dark');
     } catch { /* Browser storage may be unavailable. */ }
     if (typeof saved?.name === 'string' && typeof saved.date === 'string' &&
@@ -72,29 +75,29 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
     } else {
       setDraft(newDraft(date, defaults));
     }
-  }, []);
+  }, [draftKey, targetDefaultsKey]);
 
   useEffect(() => {
     if (!browserStorage) return;
     let current = true;
-    import('../lib/browser-storage.js').then(({ listBrowserMocks }) => listBrowserMocks())
+    import('../lib/browser-storage.js').then(({ listBrowserMocks }) => listBrowserMocks(historyKey))
       .then((stored) => { if (current) setMocks(orderNewest(stored)); })
       .catch(() => {
         if (current) setNotice({ error: true, title: 'Could not open browser history. Check that this site can use browser storage.' });
       })
       .finally(() => { if (current) setLoadingHistory(false); });
     return () => { current = false; };
-  }, [browserStorage]);
+  }, [browserStorage, historyKey]);
 
   function setNewDraft(next) {
     setDraft(next);
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(next)); } catch { /* Keep the in-memory draft. */ }
+    try { localStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* Keep the in-memory draft. */ }
   }
 
   function rememberTargets(targets) {
     setDefaultTargets(targets);
     try {
-      localStorage.setItem(TARGET_DEFAULTS_KEY, JSON.stringify(targets));
+      localStorage.setItem(targetDefaultsKey, JSON.stringify(targets));
       return true;
     } catch {
       return false;
@@ -166,7 +169,7 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
     const url = edited ? `/api/mocks/${edit.id}` : '/api/mocks';
     void perform(async () => {
       const saved = browserStorage
-        ? await (await import('../lib/browser-storage.js')).saveBrowserMock(record, edit?.id)
+        ? await (await import('../lib/browser-storage.js')).saveBrowserMock(historyKey, record, edit?.id)
         : await request(url, {
           method: edited ? 'PATCH' : 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -195,7 +198,7 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
 
   function removeMock(id) {
     return perform(async () => {
-      if (browserStorage) await (await import('../lib/browser-storage.js')).deleteBrowserMock(id);
+      if (browserStorage) await (await import('../lib/browser-storage.js')).deleteBrowserMock(historyKey, id);
       else await request(`/api/mocks/${id}`, { method: 'DELETE' });
       setMocks((previous) => previous.filter((mock) => mock.id !== id));
       if (activeId === id) setActiveId(undefined);
@@ -208,7 +211,7 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
     return perform(async () => {
       if (file.size > MAX_CSV_BYTES) throw new Error('Choose a CSV of 5 MB or less.');
       const result = browserStorage
-        ? await (await import('../lib/browser-storage.js')).importBrowserMocks(file)
+        ? await (await import('../lib/browser-storage.js')).importBrowserMocks(historyKey, file)
         : await request('/api/mocks/csv', {
           method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: file,
         });
@@ -228,7 +231,7 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
 
   function exportHistory() {
     return perform(async () => {
-      await (await import('../lib/browser-storage.js')).downloadBrowserMocks();
+      await (await import('../lib/browser-storage.js')).downloadBrowserMocks(historyKey);
     });
   }
 
@@ -264,10 +267,15 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
             <h1 ref={heading} tabIndex={-1}>{title}</h1>
             <p>{description}</p>
           </div>
-          {mode === 'overview' && active && <button className="primary" onClick={() => {
-            setEdit(null);
-            navigate('log');
-          }}><Icon name="plus" />Log mock</button>}
+          {(accountControl || (mode === 'overview' && active)) && (
+            <div className="actions">
+              {accountControl}
+              {mode === 'overview' && active && <button className="primary" onClick={() => {
+                setEdit(null);
+                navigate('log');
+              }}><Icon name="plus" />Log mock</button>}
+            </div>
+          )}
         </div>
         {loadingHistory && <p className="notice" role="status">Opening your browser history…</p>}
         {notice && <div className={`notice ${notice.error ? 'error-notice' : ''}`} role={notice.error ? 'alert' : 'status'}>
@@ -312,7 +320,7 @@ export default function Workspace({ initialMocks, browserStorage = false }) {
           <strong>JEE Main marking</strong>
           <span><b>+4</b> correct</span><span><b>−1</b> incorrect</span><span><b>0</b> skipped</span>
           <span>75 questions · 300 marks</span>
-          {browserStorage && <span>Mocks are saved in this browser.</span>}
+          {browserStorage && <span>{signedIn ? 'Signed in. This profile saves mocks in this browser.' : 'Mocks are saved in this browser.'}</span>}
         </footer>
       </main>
     </div>
