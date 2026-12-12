@@ -18,6 +18,10 @@ export default function SignInPage() {
         </form>}
         <a className="button" href="/">Back to workspace</a>
       </div>
+      <footer className="workspace-footer">
+        <a href="/privacy">Privacy policy</a>
+        <a href="/terms">Terms of service</a>
+      </footer>
     </main>
   );
 }

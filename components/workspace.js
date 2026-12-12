@@ -377,6 +377,8 @@ export default function Workspace({
           <span>75 questions · 300 marks</span>
           {cloudStorage && <span>Signed in. Mocks and default targets sync across devices.</span>}
           {browserStorage && <span>{signedIn ? 'Signed in. This profile saves mocks in this browser.' : 'Mocks are saved in this browser.'}</span>}
+          <a href="/privacy">Privacy policy</a>
+          <a href="/terms">Terms of service</a>
         </footer>
       </main>
     </div>
