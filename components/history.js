@@ -86,7 +86,7 @@ function TrendChart({ mocks, metric }) {
   );
 }
 
-export default function History({ mocks, busy, onOpen, onEdit, onDelete, onImport, onExport, onNew }) {
+export default function History({ mocks, busy, onOpen, onEdit, onDelete, onImport, onExport, exportUrl, onImportGuest, onImportPreviousProfile, onNew }) {
   const [metric, setMetric] = useState('score');
   const [pendingDelete, setPendingDelete] = useState(null);
   const [file, setFile] = useState(null);
@@ -174,12 +174,19 @@ export default function History({ mocks, busy, onOpen, onEdit, onDelete, onImpor
             {onExport ? (
               <button type="button" onClick={onExport} disabled={busy}><Icon name="download" />Export CSV</button>
             ) : (
-              <a className="button" href="/api/mocks/csv" download><Icon name="download" />Export CSV</a>
+              <a className="button" href={exportUrl} download><Icon name="download" />Export CSV</a>
             )}
             <button className="primary" disabled={!file || busy} type="submit"><Icon name="upload" />Import CSV</button>
           </div>
         </form>
       </section>
+      {onImportGuest && <section className="import-panel surface">
+        <div><h2>Bring your browser mocks</h2><p>Copy mocks from this browser into your synced account.</p></div>
+        <div className="actions">
+          <button onClick={onImportGuest} disabled={busy}>Copy guest mocks</button>
+          <button onClick={onImportPreviousProfile} disabled={busy}>Copy previous profile mocks</button>
+        </div>
+      </section>}
     </div>
   );
 }

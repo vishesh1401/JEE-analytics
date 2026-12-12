@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { evaluate, mockDraft, newDraft, parseTargetDefaults, selectedTargetPreset, SUBJECTS, validateMock } from '../lib/analytics.js';
 import { browserProfile } from '../lib/browser-profile.js';
+import { ACCOUNT_MAX_CSV_BYTES } from '../lib/csv-limits.js';
 import MockForm from './mock-form.js';
 import Overview, { displayDate } from './overview.js';
 import History from './history.js';
@@ -28,14 +29,20 @@ async function request(url, options) {
   return data;
 }
 
+function hasMockEntries(draft) {
+  return Boolean(draft.name || draft.notes || SUBJECTS.some(({ key }) =>
+    draft.subjects[key].correct !== '0' || draft.subjects[key].incorrect !== '0'));
+}
+
 function orderNewest(mocks) {
   return [...mocks].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 }
 
 export default function Workspace({
-  initialMocks, browserStorage = false, profile = GUEST_PROFILE, accountControl = null, signedIn = false,
+  initialMocks, browserStorage = false, profile = GUEST_PROFILE, accountControl = null, signedIn = false, cloudStorage = false,
 }) {
   const { draftKey, historyKey, targetDefaultsKey } = profile;
+  const mocksUrl = cloudStorage ? '/api/account/mocks' : '/api/mocks';
   const [mocks, setMocks] = useState(initialMocks);
   const [mode, setMode] = useState('overview');
   const [activeId, setActiveId] = useState(initialMocks[0]?.id);
@@ -46,7 +53,7 @@ export default function Workspace({
   const [simulations, setSimulations] = useState({});
   const [dark, setDark] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [loadingHistory, setLoadingHistory] = useState(browserStorage);
+  const [loadingHistory, setLoadingHistory] = useState(browserStorage || cloudStorage);
   const [notice, setNotice] = useState(null);
   const heading = useRef(null);
   const working = useRef(false);
@@ -62,8 +69,10 @@ export default function Workspace({
     let saved;
     let defaults = null;
     try {
-      defaults = parseTargetDefaults(JSON.parse(localStorage.getItem(targetDefaultsKey)));
-      setDefaultTargets(defaults);
+      if (!cloudStorage) {
+        defaults = parseTargetDefaults(JSON.parse(localStorage.getItem(targetDefaultsKey)));
+        setDefaultTargets(defaults);
+      }
     } catch { /* Start with the built-in targets. */ }
     try {
       saved = JSON.parse(localStorage.getItem(draftKey));
@@ -75,26 +84,48 @@ export default function Workspace({
     } else {
       setDraft(newDraft(date, defaults));
     }
-  }, [draftKey, targetDefaultsKey]);
+  }, [cloudStorage, draftKey, targetDefaultsKey]);
 
   useEffect(() => {
-    if (!browserStorage) return;
+    if (!browserStorage && !cloudStorage) return;
     let current = true;
-    import('../lib/browser-storage.js').then(({ listBrowserMocks }) => listBrowserMocks(historyKey))
-      .then((stored) => { if (current) setMocks(orderNewest(stored)); })
-      .catch(() => {
-        if (current) setNotice({ error: true, title: 'Could not open browser history. Check that this site can use browser storage.' });
-      })
-      .finally(() => { if (current) setLoadingHistory(false); });
+    const history = cloudStorage
+      ? request(mocksUrl, { cache: 'no-store' })
+      : import('../lib/browser-storage.js').then(async ({ listBrowserMocks }) => ({
+        mocks: await listBrowserMocks(historyKey),
+      }));
+    history.then((stored) => {
+      if (!current) return;
+      setMocks(orderNewest(stored.mocks));
+      if (cloudStorage) {
+        const defaults = parseTargetDefaults(stored.defaultTargets);
+        setDefaultTargets(defaults);
+        setDraft((currentDraft) => hasMockEntries(currentDraft)
+          ? currentDraft : newDraft(currentDraft.date || today(), defaults));
+      }
+    }).catch(() => {
+      if (current) setNotice({
+        error: true,
+        title: cloudStorage ? 'Could not open synced history. Reload to try again.'
+          : 'Could not open browser history. Check that this site can use browser storage.',
+      });
+    }).finally(() => { if (current) setLoadingHistory(false); });
     return () => { current = false; };
-  }, [browserStorage, historyKey]);
+  }, [browserStorage, cloudStorage, historyKey, mocksUrl]);
 
   function setNewDraft(next) {
     setDraft(next);
     try { localStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* Keep the in-memory draft. */ }
   }
 
-  function rememberTargets(targets) {
+  async function rememberTargets(targets) {
+    if (cloudStorage) {
+      const saved = await request('/api/account/targets', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(targets),
+      });
+      setDefaultTargets(saved);
+      return true;
+    }
     setDefaultTargets(targets);
     try {
       localStorage.setItem(targetDefaultsKey, JSON.stringify(targets));
@@ -106,15 +137,14 @@ export default function Workspace({
 
   function saveTargetDefaults() {
     if (!targetValues) return;
-    const stored = rememberTargets(targetValues);
-    if (edit && !draft.name && !draft.notes && SUBJECTS.every(({ key }) =>
-      draft.subjects[key].correct === '0' && draft.subjects[key].incorrect === '0')) {
-      setNewDraft(newDraft(draft.date || today(), targetValues));
-    }
-    setNotice(stored ? { title: 'Default targets saved for future mocks in this browser.' } : {
-      error: true, title: 'Browser storage is unavailable. These defaults are available until you close or reload this page.',
+    void perform(async () => {
+      const stored = await rememberTargets(targetValues);
+      if (edit && !hasMockEntries(draft)) setNewDraft(newDraft(draft.date || today(), targetValues));
+      setNotice(stored ? { title: cloudStorage ? 'Default targets saved on your account.' : 'Default targets saved for future mocks in this browser.' } : {
+        error: true, title: 'Browser storage is unavailable. These defaults are available until you close or reload this page.',
+      });
+      window.scrollTo({ top: 0 });
     });
-    window.scrollTo({ top: 0 });
   }
 
   function toggleTheme() {
@@ -166,7 +196,7 @@ export default function Workspace({
   function save() {
     if (!analysis) return;
     const edited = edit !== null;
-    const url = edited ? `/api/mocks/${edit.id}` : '/api/mocks';
+    const url = edited ? `${mocksUrl}/${edit.id}` : mocksUrl;
     void perform(async () => {
       const saved = browserStorage
         ? await (await import('../lib/browser-storage.js')).saveBrowserMock(historyKey, record, edit?.id)
@@ -177,14 +207,19 @@ export default function Workspace({
         });
       setMocks((previous) => orderNewest([saved, ...previous.filter(({ id }) => id !== saved.id)]));
       setSimulations((previous) => ({ ...previous, [saved.id]: {} }));
-      const remember = !edited && selectedTargetPreset(draft) === 'custom';
-      const stored = !remember || rememberTargets(targetValues);
+      const remember = !edited && selectedTargetPreset(draft) === 'custom' &&
+        (!cloudStorage || SUBJECTS.some(({ key }) => defaultTargets?.[key] !== targetValues[key]));
+      let stored = true;
+      if (remember) {
+        try { stored = await rememberTargets(targetValues); } catch { stored = false; }
+      }
       if (edited) setEdit(null);
-      else setNewDraft(newDraft(today(), remember ? targetValues : defaultTargets));
+      else setNewDraft(newDraft(today(), remember && (stored || !cloudStorage) ? targetValues : defaultTargets));
       showMock(saved.id);
       setNotice({
         title: edited ? 'Mock updated.' : remember && stored ? 'Mock saved. Custom targets will prefill future mocks.' : 'Mock saved to History.',
-        details: stored ? undefined : ['Browser storage is unavailable. Default targets are available until you close or reload this page.'],
+        details: stored ? undefined : [cloudStorage ? 'Could not sync default targets. Use Save as default to try again.'
+          : 'Browser storage is unavailable. Default targets are available until you close or reload this page.'],
       });
     });
   }
@@ -199,7 +234,7 @@ export default function Workspace({
   function removeMock(id) {
     return perform(async () => {
       if (browserStorage) await (await import('../lib/browser-storage.js')).deleteBrowserMock(historyKey, id);
-      else await request(`/api/mocks/${id}`, { method: 'DELETE' });
+      else await request(`${mocksUrl}/${id}`, { method: 'DELETE' });
       setMocks((previous) => previous.filter((mock) => mock.id !== id));
       if (activeId === id) setActiveId(undefined);
       if (edit?.id === id) setEdit(null);
@@ -207,25 +242,42 @@ export default function Workspace({
     });
   }
 
-  function importFile(file) {
-    return perform(async () => {
-      if (file.size > MAX_CSV_BYTES) throw new Error('Choose a CSV of 5 MB or less.');
-      const result = browserStorage
-        ? await (await import('../lib/browser-storage.js')).importBrowserMocks(historyKey, file)
-        : await request('/api/mocks/csv', {
-          method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: file,
-        });
-      const { added, skipped } = result;
-      if (browserStorage) setMocks(orderNewest(result.mocks));
-      else if (added) {
-        try {
-          setMocks(await request('/api/mocks', { cache: 'no-store' }));
-        } catch {
-          setNotice({ title: `Imported ${added} mock(s). Reload to view the refreshed history.` });
-          return;
-        }
+  async function importMockFile(file) {
+    const limit = cloudStorage ? ACCOUNT_MAX_CSV_BYTES : MAX_CSV_BYTES;
+    if (file.size > limit) throw new Error(`Choose a CSV of ${limit / 1024 / 1024} MB or less.`);
+    const result = browserStorage
+      ? await (await import('../lib/browser-storage.js')).importBrowserMocks(historyKey, file)
+      : await request(`${mocksUrl}/csv`, {
+        method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: file,
+      });
+    const { added, skipped } = result;
+    if (browserStorage) setMocks(orderNewest(result.mocks));
+    else if (added) {
+      try {
+        const refreshed = await request(mocksUrl, { cache: 'no-store' });
+        setMocks(orderNewest(cloudStorage ? refreshed.mocks : refreshed));
+      } catch {
+        setNotice({ title: `Imported ${added} mock(s). Reload to view the refreshed history.` });
+        return;
       }
-      setNotice({ title: `Imported ${added} mock(s). Skipped ${skipped} exact duplicate(s).` });
+    }
+    setNotice({ title: `Imported ${added} mock(s). Skipped ${skipped} exact duplicate(s).` });
+  }
+
+  function importFile(file) {
+    return perform(() => importMockFile(file));
+  }
+
+  function importSavedBrowserMocks(key) {
+    return perform(async () => {
+      const { listBrowserMocks } = await import('../lib/browser-storage.js');
+      const saved = await listBrowserMocks(key);
+      if (!saved.length) {
+        setNotice({ title: 'No mocks found in that browser history.' });
+        return;
+      }
+      const { exportMockCsv } = await import('../lib/csv.js');
+      await importMockFile(new Blob([exportMockCsv(saved)], { type: 'text/csv' }));
     });
   }
 
@@ -277,7 +329,7 @@ export default function Workspace({
             </div>
           )}
         </div>
-        {loadingHistory && <p className="notice" role="status">Opening your browser history…</p>}
+        {loadingHistory && <p className="notice" role="status">{cloudStorage ? 'Opening synced history…' : 'Opening your browser history…'}</p>}
         {notice && <div className={`notice ${notice.error ? 'error-notice' : ''}`} role={notice.error ? 'alert' : 'status'}>
           <p>{notice.title}</p>
           {!!notice.details?.length && <ul>{notice.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}
@@ -314,12 +366,16 @@ export default function Workspace({
             canSaveTargetDefaults={targetValues !== null}
             onReset={() => { if (edit) { setEdit(null); navigate('history'); } else setNewDraft(newDraft(today(), defaultTargets)); }} />}
           {mode === 'history' && <History mocks={mocks} busy={busy || loadingHistory} onExport={browserStorage ? exportHistory : undefined} onOpen={showMock} onEdit={beginEdit} onDelete={removeMock}
-            onImport={importFile} onNew={() => { setEdit(null); navigate('log'); }} />}
+            onImport={importFile} exportUrl={`${mocksUrl}/csv`}
+            onImportGuest={cloudStorage ? () => importSavedBrowserMocks(GUEST_PROFILE.historyKey) : undefined}
+            onImportPreviousProfile={cloudStorage ? () => importSavedBrowserMocks(historyKey) : undefined}
+            onNew={() => { setEdit(null); navigate('log'); }} />}
         </div>
         <footer className="workspace-footer">
           <strong>JEE Main marking</strong>
           <span><b>+4</b> correct</span><span><b>−1</b> incorrect</span><span><b>0</b> skipped</span>
           <span>75 questions · 300 marks</span>
+          {cloudStorage && <span>Signed in. Mocks and default targets sync across devices.</span>}
           {browserStorage && <span>{signedIn ? 'Signed in. This profile saves mocks in this browser.' : 'Mocks are saved in this browser.'}</span>}
         </footer>
       </main>
